@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест · Тікбұрышты үшбұрыштардың ұқсастығы · 9Ә</title>
+<style>
+  /* ==== НАСТРОЙКА: вставьте адрес веб-приложения Apps Script ниже в JS (SCRIPT_URL) ==== */
+  :root{
+    --ink:#1d2433; --muted:#5b6475; --line:#d6dbe3; --bg:#f3f4f6; --card:#ffffff;
+    --accent:#1f3a5f; --accent-soft:#e8eef6; --ok:#1e6b3a; --warn:#9b2c2c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5;
+       -webkit-user-select:none;user-select:none}
+  input{-webkit-user-select:text;user-select:text}
+  .wrap{max-width:820px;margin:0 auto;padding:24px 16px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px 32px}
+  h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;color:var(--accent);margin:0 0 6px}
+  h1{font-size:26px} h2{font-size:21px}
+  .overline{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .meta{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0;padding:12px 0}
+  .meta div{display:flex;gap:10px;padding:3px 0}
+  .meta b{min-width:130px;font-weight:600;color:var(--muted)}
+  label.f{display:block;font-weight:600;margin:16px 0 6px;font-size:15px}
+  input[type=text],select{width:100%;padding:11px 12px;font-size:17px;border:1px solid #b9c1cd;border-radius:4px;background:#fff;color:var(--ink);font-family:inherit}
+  input[type=text]:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .rules{background:#f8f9fb;border-left:3px solid var(--accent);padding:12px 16px;margin-top:20px;font-size:15px;color:#333b4a}
+  .rules ul{margin:6px 0 0;padding-left:20px}
+  .btn{display:inline-block;margin-top:22px;padding:12px 30px;font-size:17px;font-family:inherit;border:none;border-radius:4px;background:var(--accent);color:#fff;cursor:pointer}
+  .btn:disabled{background:#aab3c0;cursor:not-allowed}
+  .btn:not(:disabled):hover{background:#162c49}
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px;color:var(--muted)}
+  .timer{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent);border:1px solid var(--line);padding:4px 12px;border-radius:4px;background:#fff}
+  .timer.low{color:var(--warn);border-color:#e3b5b5}
+  .progress{height:4px;background:#e2e6ec;border-radius:2px;margin-bottom:18px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--accent);transition:width .3s}
+  .qnum{font-family:Georgia,"Times New Roman",serif;color:var(--accent);font-size:19px;margin-bottom:8px}
+  .qtext{font-size:18px;margin-bottom:12px}
+  .fig{display:block;width:100%;max-width:520px;margin:6px auto 14px;background:#fff}
+  .fig .ln{stroke:#1d2433;stroke-width:2;fill:none}
+  .fig .tri{stroke:#1d2433;stroke-width:2;fill:#f5f7fa}
+  .fig .aux{stroke:#1d2433;stroke-width:1.3;fill:none}
+  .fig .dash{stroke:#5b6475;stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+  .fig .hgt{stroke:#1f3a5f;stroke-width:1.8;stroke-dasharray:5 3;fill:none}
+  .fig .lbl{font:italic 17px Georgia,"Times New Roman",serif;fill:#1d2433}
+  .fig .num{font:16px Arial,sans-serif;fill:#1f3a5f}
+  .fig .cap{font:14px Arial,sans-serif;fill:#5b6475}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:4px;padding:11px 14px;cursor:pointer;background:#fff}
+  .opt:hover{border-color:#9fb0c7}
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .opt input{display:none}
+  .opt .let{flex:0 0 26px;height:26px;border:1px solid #9aa5b5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--muted)}
+  .opt.sel .let{background:var(--accent);border-color:var(--accent);color:#fff}
+  .numans{max-width:260px}
+  .hint{font-size:14px;color:var(--muted);margin-top:6px}
+  .foot{display:flex;justify-content:flex-end}
+  .modal{position:fixed;inset:0;background:rgba(20,26,38,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal.show{display:flex}
+  .modal .box{background:#fff;max-width:460px;border-radius:6px;padding:24px 26px;border-top:4px solid var(--warn)}
+  .modal h3{margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;color:var(--warn)}
+  .res-score{font-family:Georgia,serif;font-size:48px;color:var(--accent);margin:10px 0}
+  table.res{border-collapse:collapse;width:100%;margin-top:12px;font-size:16px}
+  table.res td{border-bottom:1px solid var(--line);padding:8px 4px}
+  table.res td:first-child{color:var(--muted);width:55%}
+  .hidden{display:none}
+  @media (max-width:600px){.card{padding:20px 16px}.row{grid-template-columns:1fr}.meta b{min-width:100px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Бастапқы терезе ===== -->
+  <div class="card" id="scrStart">
+    <div class="overline">Тест · 9-сынып</div>
+    <h1>Үшбұрыштар ұқсастығының белгілері</h1>
+    <div class="meta">
+      <div><b>Пән:</b><span>Геометрия</span></div>
+      <div><b>Оқу мақсаты:</b><span>9.1.4.15 – тікбұрышты үшбұрыштардың ұқсастығын білу және қолдану</span></div>
+      <div><b>Мұғалім:</b><span>учитель математики – Кунгозин Даулет Багдашұлы</span></div>
+    </div>
+
+    <label class="f" for="inName">Аты-жөніңіз (ФИ)</label>
+    <input type="text" id="inName" placeholder="Введите ФИ" autocomplete="off">
+
+    <div class="row">
+      <div>
+        <label class="f" for="inClass">Сынып</label>
+        <select id="inClass">
+          <option value="">— таңдаңыз —</option>
+          <option value="9Ә">9Ә</option>
+        </select>
+      </div>
+      <div>
+        <label class="f" for="inVar">Нұсқа</label>
+        <select id="inVar">
+          <option value="">— таңдаңыз —</option>
+          <option value="1">1-нұсқа</option>
+          <option value="2">2-нұсқа</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rules">
+      <b>Тест ережесі</b>
+      <ul>
+        <li>10 сұрақ: 8 сұрақ – бір дұрыс жауапты таңдау, 2 сұрақ – сандық жауапты енгізу.</li>
+        <li>Әр сұраққа 3 минут беріледі. Уақыт біткенде келесі сұраққа автоматты түрде өтеді.</li>
+        <li>1 дұрыс жауап – 1 балл. Барлығы – 10 балл.</li>
+        <li>Тест кезінде қойындыны жасыруға (басқа бетке өтуге) болмайды: жасырған жағдайда баға 1 балға төмендетіледі.</li>
+      </ul>
+    </div>
+    <button class="btn" id="btnStart" disabled>Келесі</button>
+  </div>
+
+  <!-- ===== Тест ===== -->
+  <div class="card hidden" id="scrTest">
+    <div class="bar">
+      <span id="who"></span>
+      <span class="timer" id="timer">03:00</span>
+    </div>
+    <div class="progress"><i id="prog" style="width:0"></i></div>
+    <div id="qbox"></div>
+    <div class="foot"><button class="btn" id="btnNext">Келесі сұрақ</button></div>
+  </div>
+
+  <!-- ===== Нәтиже ===== -->
+  <div class="card hidden" id="scrResult">
+    <div class="overline">Тест аяқталды</div>
+    <h2>Үшбұрыштар ұқсастығының белгілері</h2>
+    <div class="res-score" id="resScore"></div>
+    <table class="res" id="resTable"></table>
+    <p class="hint" id="resSend"></p>
+  </div>
+</div>
+
+<!-- Ескерту терезесі -->
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>Ескерту!</h3>
+    <p id="modalText"></p>
+    <button class="btn" id="btnModal">Түсіндім, тестті жалғастыру</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   НАСТРОЙКА: вставьте сюда URL веб-приложения Apps Script (…/exec)
+   ===================================================================== */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzSfaDDBp-dPzURS8QMwYB6RyarsR7guoWHh9DQuX28FOMmR057sM_72gjiOTzfI5me/exec';
+
+const TIME_PER_Q = 180;           // 3 минуты на вопрос
+const TEST_ID = 'geom9_9.1.4.15';
+
+/* ---------------- SVG көмекшілері ---------------- */
+const r1 = n => Math.round(n*10)/10;
+const sub = (p,q)=>[p[0]-q[0],p[1]-q[1]];
+const unit = v => {const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l];};
+const pt = p => r1(p[0])+','+r1(p[1]);
+function T(x,y,s,cls='lbl',anchor='middle'){return `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}" class="${cls}">${s}</text>`;}
+function rightMark(P,Q1,Q2,s=11){
+  const u=unit(sub(Q1,P)), v=unit(sub(Q2,P));
+  const a=[P[0]+u[0]*s,P[1]+u[1]*s], b=[a[0]+v[0]*s,a[1]+v[1]*s], c=[P[0]+v[0]*s,P[1]+v[1]*s];
+  return `<polyline points="${pt(a)} ${pt(b)} ${pt(c)}" class="aux"/>`;
+}
+function arcMark(P,Q1,Q2,r,label){
+  const u=unit(sub(Q1,P)), v=unit(sub(Q2,P));
+  const s=[P[0]+u[0]*r,P[1]+u[1]*r], e=[P[0]+v[0]*r,P[1]+v[1]*r];
+  const sweep=(u[0]*v[1]-u[1]*v[0])>0?1:0;
+  const b=unit([u[0]+v[0],u[1]+v[1]]);
+  let out=`<path d="M${pt(s)} A${r} ${r} 0 0 ${sweep} ${pt(e)}" class="aux"/>`;
+  if(label) out+=T(P[0]+b[0]*(r+16),P[1]+b[1]*(r+16)+5,label,'num');
+  return out;
+}
+function sideLbl(P,Q,G,s,off=15){
+  const m=[(P[0]+Q[0])/2,(P[1]+Q[1])/2], d=unit(sub(m,G));
+  return T(m[0]+d[0]*off,m[1]+d[1]*off+5,s,'num');
+}
+/* Тікбұрышты үшбұрыш: C – тік бұрыш (сол жақ төменгі), A – жоғарғы, B – оң жақ.
+   n = {r,t,b} төбелер аты; o = {ca,cb,ab, angT, angB} жазулар */
+function rtri(x,y,w,h,n,o={}){
+  const C=[x,y], A=[x,y-h], B=[x+w,y], G=[x+w/3,y-h/3];
+  let s=`<polygon points="${pt(C)} ${pt(A)} ${pt(B)}" class="tri"/>`;
+  s+=rightMark(C,A,B);
+  s+=T(x-13,y+17,n.r)+T(x-14,y-h+6,n.t)+T(x+w+13,y+17,n.b);
+  if(o.ca) s+=T(x-9,y-h/2+5,o.ca,'num','end');
+  if(o.cb) s+=T(x+w/2,y+22,o.cb,'num');
+  if(o.ab) s+=sideLbl(A,B,G,o.ab,16);
+  if(o.angT) s+=arcMark(A,C,B,26,o.angT);
+  if(o.angB) s+=arcMark(B,A,C,28,o.angB);
+  return s;
+}
+function svg(inner,h=250){return `<svg class="fig" viewBox="0 0 460 ${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;}
+function figTwo(t1,t2,h){return svg(rtri(...t1)+rtri(...t2),h);}
+/* Гипотенузаға түсірілген биіктік: lab={AH,HB,CH,AC,BC,AB} */
+function figH(p,q,lab={}){
+  const W=360, x0=50, y=195;
+  const A=[x0,y], B=[x0+W,y], xH=x0+W*p/(p+q), hc=W*Math.sqrt(p*q)/(p+q);
+  const H=[xH,y], C=[xH,y-hc], G=[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3];
+  let s=`<polygon points="${pt(A)} ${pt(B)} ${pt(C)}" class="tri"/>`;
+  s+=`<line x1="${r1(xH)}" y1="${y}" x2="${r1(xH)}" y2="${r1(y-hc)}" class="hgt"/>`;
+  s+=rightMark(C,A,B,12)+rightMark(H,C,B,10);
+  s+=T(A[0]-13,y+6,'A')+T(B[0]+13,y+6,'B')+T(xH,y-hc-9,'C')+T(xH+2,y+20,'H');
+  if(lab.AH) s+=T((x0+xH)/2,y+20,lab.AH,'num');
+  if(lab.HB) s+=T((xH+B[0])/2,y+20,lab.HB,'num');
+  if(lab.CH) s+=T(xH+8,y-hc/2+18,lab.CH,'num','start');
+  if(lab.AC) s+=sideLbl(A,C,G,lab.AC,16);
+  if(lab.BC) s+=sideLbl(C,B,G,lab.BC,16);
+  if(lab.AB){
+    const yy = (lab.AH||lab.HB)? y+42 : y+22;
+    if(lab.AH||lab.HB){
+      s+=`<line x1="${x0}" y1="${yy-6}" x2="${x0+W}" y2="${yy-6}" class="aux"/>`+
+         `<line x1="${x0}" y1="${yy-11}" x2="${x0}" y2="${yy-1}" class="aux"/>`+
+         `<line x1="${x0+W}" y1="${yy-11}" x2="${x0+W}" y2="${yy-1}" class="aux"/>`;
+      s+=`<rect x="${x0+W/2-26}" y="${yy-16}" width="52" height="20" fill="#fff"/>`;
+      s+=T(x0+W/2,yy,'AB = '+lab.AB,'num');
+    } else s+=T(x0+W/2,yy,lab.AB,'num');
+  }
+  return svg(s,250);
+}
+/* Көлеңке есебі */
+function figShadow(o){
+  const g=215;
+  let s=`<line x1="20" y1="${g}" x2="440" y2="${g}" class="ln"/>`;
+  for(let x=24;x<440;x+=14) s+=`<line x1="${x}" y1="${g}" x2="${x-8}" y2="${g+8}" class="aux"/>`;
+  const obj=(x,h,sh,hl,shl,cap)=>{
+    let t=`<line x1="${x}" y1="${g}" x2="${x}" y2="${g-h}" style="stroke:#1d2433;stroke-width:4"/>`;
+    t+=`<line x1="${x}" y1="${g-h}" x2="${x+sh}" y2="${g}" class="dash"/>`;
+    t+=`<line x1="${x}" y1="${g-2}" x2="${x+sh}" y2="${g-2}" style="stroke:#5b6475;stroke-width:5;opacity:.45"/>`;
+    t+=rightMark([x,g],[x,g-h],[x+sh,g],9);
+    t+=T(x-8,g-h/2+5,hl,'num','end')+T(x+sh/2,g+26,shl,'num')+T(x,g+46,cap,'cap','start');
+    return t;
+  };
+  s+=obj(o.x1,o.h1,o.s1,o.hl1,o.sl1,o.cap1)+obj(o.x2,o.h2,o.s2,o.hl2,o.sl2,o.cap2);
+  s+=T(430,40,'күн сәулесі','cap','end');
+  return svg(s,270);
+}
+
+/* ---------------- Сұрақтар ---------------- */
+const V = {
+1: [
+ { t:'Тікбұрышты үшбұрыштар ұқсастығының қай белгісі дұрыс тұжырымдалған?',
+   f: ()=>figTwo([50,200,110,150,{r:'C',t:'A',b:'B'},{angT:'α'}],[260,215,140,190,{r:'K',t:'M',b:'N'},{angT:'α'}]),
+   o:['Егер екі тікбұрышты үшбұрыштың гипотенузалары тең болса, онда олар ұқсас.',
+      'Егер бір тікбұрышты үшбұрыштың сүйір бұрышы екінші тікбұрышты үшбұрыштың сүйір бұрышына тең болса, онда бұл үшбұрыштар ұқсас.',
+      'Егер екі тікбұрышты үшбұрыштың бір-бір катеттері тең болса, онда олар ұқсас.',
+      'Егер екі тікбұрышты үшбұрыштың периметрлері тең болса, онда олар ұқсас.'], a:1 },
+ { t:'Суретте ABC (∠C = 90°, ∠A = 35°) және MNK (∠K = 90°, ∠N = 55°) тікбұрышты үшбұрыштары берілген. Дұрыс тұжырымды таңдаңыз.',
+   f: ()=>figTwo([60,215,105,150,{r:'C',t:'A',b:'B'},{angT:'35°'}],[270,215,95,136,{r:'K',t:'M',b:'N'},{angB:'55°'}]),
+   o:['Үшбұрыштар ұқсас емес, өйткені берілген бұрыштары әртүрлі.',
+      'Ұқсастығын анықтау үшін қабырғаларының ұзындықтары қажет.',
+      '△ABC ∼ △MNK, өйткені ∠M = 90° − 55° = 35° = ∠A.',
+      '△ABC ∼ △MNK, өйткені олардың гипотенузалары тең.'], a:2 },
+ { t:'ABC және MNK тікбұрышты үшбұрыштарында ∠C = ∠K = 90°, AC = 6, BC = 8, MK = 9, NK = 12. △MNK-ның △ABC-ға ұқсастық коэффициентін табыңыз.',
+   f: ()=>figTwo([50,215,112,84,{r:'C',t:'A',b:'B'},{ca:'6',cb:'8'}],[230,215,168,126,{r:'K',t:'M',b:'N'},{ca:'9',cb:'12'}]),
+   o:['k = 1,5','k = 2','k = 3','k = 0,75'], a:0 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – гипотенузаға түсірілген биіктік. AH = 4, HB = 9. CH биіктігін табыңыз.',
+   f: ()=>figH(4,9,{AH:'4',HB:'9',CH:'?'}),
+   o:['6,5','13','36','6'], a:3 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – биіктік, AB = 25, AH = 9. AC катетін табыңыз.',
+   f: ()=>figH(9,16,{AH:'9',AB:'25',AC:'?'}),
+   o:['12','15','20','16'], a:1 },
+ { t:'Екі тікбұрышты үшбұрыштың гипотенузалары мен катеттері пропорционал. Бірінші үшбұрышта гипотенуза 10, катет 6; екіншісінде гипотенуза 15, катет 9. Екінші үшбұрыштың екінші катетін табыңыз.',
+   f: ()=>figTwo([50,215,96,72,{r:'C',t:'A',b:'B'},{ca:'6',ab:'10'}],[240,215,144,108,{r:'K',t:'M',b:'N'},{ca:'9',ab:'15',cb:'?'}]),
+   o:['8','12','13,5','10'], a:1 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – гипотенузаға түсірілген биіктік. Қай тұжырым дұрыс?',
+   f: ()=>figH(1,2,{}),
+   o:['△ACH = △CBH','△ACH ∼ △ABC, бірақ △CBH пен △ABC ұқсас емес','△ACH ∼ △CBH ∼ △ABC','CH = AH + HB'], a:2 },
+ { t:'Биіктігі 2 м бағананың көлеңкесінің ұзындығы 3 м. Дәл сол уақытта ағаштың көлеңкесінің ұзындығы 12 м. Ағаштың биіктігін табыңыз.',
+   f: ()=>figShadow({x1:50,h1:30,s1:45,hl1:'2 м',sl1:'3 м',cap1:'бағана',x2:190,h2:120,s2:180,hl2:'?',sl2:'12 м',cap2:'ағаш'}),
+   o:['18 м','8 м','6 м','9 м'], a:1 },
+ { t:'Катеттері 3 және 4-ке тең тікбұрышты үшбұрышқа ұқсас тікбұрышты үшбұрыштың гипотенузасы 20-ға тең. Осы үшбұрыштың үлкен катетін табыңыз.',
+   f: ()=>figTwo([50,215,100,75,{r:'C',t:'A',b:'B'},{ca:'3',cb:'4'}],[230,215,160,120,{r:'K',t:'M',b:'N'},{ab:'20',cb:'?'}]),
+   n:16 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – гипотенузаға түсірілген биіктік, AC = 12, AB = 16. AH кесіндісін табыңыз.',
+   f: ()=>figH(9,7,{AC:'12',AB:'16',AH:'?'}),
+   n:9 }
+],
+2: [
+ { t:'Тікбұрышты үшбұрыштар ұқсастығының белгісін көрсетіңіз.',
+   f: ()=>figTwo([50,215,100,60,{r:'C',t:'A',b:'B'},{ca:'a',cb:'b'}],[230,215,180,108,{r:'K',t:'M',b:'N'},{ca:'k·a',cb:'k·b'}]),
+   o:['Егер екі тікбұрышты үшбұрыштың бір-бір катеттері тең болса, онда олар ұқсас.',
+      'Егер екі тікбұрышты үшбұрыштың гипотенузалары тең болса, онда олар ұқсас.',
+      'Егер екі тікбұрышты үшбұрыштың аудандары тең болса, онда олар ұқсас.',
+      'Егер бір тікбұрышты үшбұрыштың катеттері екінші тікбұрышты үшбұрыштың катеттеріне пропорционал болса, онда бұл үшбұрыштар ұқсас.'], a:3 },
+ { t:'Суретте ABC (∠C = 90°, ∠A = 28°) және MNK (∠K = 90°, ∠N = 62°) тікбұрышты үшбұрыштары берілген. Дұрыс тұжырымды таңдаңыз.',
+   f: ()=>figTwo([60,215,85,160,{r:'C',t:'A',b:'B'},{angT:'28°'}],[270,215,78,147,{r:'K',t:'M',b:'N'},{angB:'62°'}]),
+   o:['△ABC ∼ △MNK, өйткені ∠M = 90° − 62° = 28° = ∠A.',
+      'Үшбұрыштар ұқсас емес, өйткені берілген бұрыштары әртүрлі.',
+      '△ABC ∼ △MNK, өйткені олардың катеттері тең.',
+      'Ұқсастығын анықтау үшін қабырғаларының ұзындықтары қажет.'], a:0 },
+ { t:'ABC және MNK тікбұрышты үшбұрыштарында ∠C = ∠K = 90°, AC = 5, BC = 12, MK = 15, NK = 36. △MNK-ның △ABC-ға ұқсастық коэффициентін табыңыз.',
+   f: ()=>figTwo([50,215,108,45,{r:'C',t:'A',b:'B'},{ca:'5',cb:'12'}],[215,215,195,81,{r:'K',t:'M',b:'N'},{ca:'15',cb:'36'}]),
+   o:['k = 2','k = 3','k = 1/3','k = 7'], a:1 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – гипотенузаға түсірілген биіктік. AH = 3, HB = 12. CH биіктігін табыңыз.',
+   f: ()=>figH(3,12,{AH:'3',HB:'12',CH:'?'}),
+   o:['7,5','15','6','36'], a:2 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – биіктік, AB = 20, AH = 5. AC катетін табыңыз.',
+   f: ()=>figH(5,15,{AH:'5',AB:'20',AC:'?'}),
+   o:['15','8','12','10'], a:3 },
+ { t:'Екі тікбұрышты үшбұрыштың гипотенузалары мен катеттері пропорционал. Бірінші үшбұрышта гипотенуза 13, катет 5; екіншісінде гипотенуза 26, катет 10. Екінші үшбұрыштың екінші катетін табыңыз.',
+   f: ()=>figTwo([50,215,96,40,{r:'C',t:'A',b:'B'},{ca:'5',ab:'13'}],[220,215,192,80,{r:'K',t:'M',b:'N'},{ca:'10',ab:'26',cb:'?'}]),
+   o:['24','12','20','18'], a:0 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – гипотенузаға түсірілген биіктік. Қай теңдік дұрыс?',
+   f: ()=>figH(1,2,{}),
+   o:['CH = AH · HB','CH² = AH · HB','AC² = AH · HB','AB = AC + BC'], a:1 },
+ { t:'Бойы 1,8 м адамның көлеңкесінің ұзындығы 2,4 м. Дәл сол уақытта ғимараттың көлеңкесінің ұзындығы 20 м. Ғимараттың биіктігін табыңыз.',
+   f: ()=>figShadow({x1:50,h1:54,s1:72,hl1:'1,8 м',sl1:'2,4 м',cap1:'адам',x2:200,h2:150,s2:200,hl2:'?',sl2:'20 м',cap2:'ғимарат'}),
+   o:['≈ 26,7 м','12 м','15 м','18 м'], a:2 },
+ { t:'Катеттері 6 және 8-ге тең тікбұрышты үшбұрышқа ұқсас тікбұрышты үшбұрыштың гипотенузасы 25-ке тең. Осы үшбұрыштың кіші катетін табыңыз.',
+   f: ()=>figTwo([50,215,80,60,{r:'C',t:'A',b:'B'},{ca:'6',cb:'8'}],[230,215,160,120,{r:'K',t:'M',b:'N'},{ab:'25',ca:'?'}]),
+   n:15 },
+ { t:'ABC тікбұрышты үшбұрышында (∠C = 90°) CH – гипотенузаға түсірілген биіктік, AC = 10, AB = 25. AH кесіндісін табыңыз.',
+   f: ()=>figH(4,21,{AC:'10',AB:'25',AH:'?'}),
+   n:4 }
+]};
+
+/* ---------------- Күй ---------------- */
+const $ = id => document.getElementById(id);
+const S = {name:'',cls:'',variant:'',qi:0,ans:[],hides:0,away:false,active:false,qStart:0,t0:0,tick:null};
+const LET=['A','B','C','D'];
+
+/* Бастапқы терезе */
+function checkStart(){ $('btnStart').disabled = !($('inName').value.trim().length>=3 && $('inClass').value && $('inVar').value); }
+['inName','inClass','inVar'].forEach(id=>{ $(id).addEventListener('input',checkStart); $(id).addEventListener('change',checkStart); });
+
+$('btnStart').onclick = ()=>{
+  S.name=$('inName').value.trim().replace(/\s+/g,' ');
+  S.cls=$('inClass').value; S.variant=$('inVar').value;
+  S.qs=V[S.variant]; S.ans=new Array(10).fill(null);
+  S.qi=0; S.hides=0; S.active=true; S.t0=Date.now();
+  $('who').textContent=`${S.name} · ${S.cls} · ${S.variant}-нұсқа`;
+  $('scrStart').classList.add('hidden'); $('scrTest').classList.remove('hidden');
+  showQ();
+};
+
+function showQ(){
+  const q=S.qs[S.qi], i=S.qi;
+  $('prog').style.width=(i/10*100)+'%';
+  let h=`<div class="qnum">${i+1}-сұрақ <span style="color:#5b6475;font-size:15px">(${i+1} / 10)</span></div>`;
+  h+=`<div class="qtext">${q.t}</div>`+q.f();
+  if(q.o){
+    h+='<div class="opts">'+q.o.map((o,k)=>`<label class="opt" data-k="${k}"><input type="radio" name="o" value="${k}"><span class="let">${LET[k]}</span><span>${o}</span></label>`).join('')+'</div>';
+  } else {
+    h+=`<label class="f" for="numIn">Жауабыңызды санмен енгізіңіз:</label>
+        <input type="text" id="numIn" class="numans" inputmode="decimal" autocomplete="off" placeholder="Жауап">
+        <div class="hint">Тек санды жазыңыз (бөлшек бөлігін үтірмен немесе нүктемен жазуға болады).</div>`;
+  }
+  $('qbox').innerHTML=h;
+  if(q.o){
+    document.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{
+      document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel'); S.ans[i]=+el.dataset.k;
+    });
+  } else {
+    const inp=$('numIn');
+    inp.oninput=()=>{ inp.value=inp.value.replace(/[^0-9.,\-]/g,''); S.ans[i]=inp.value.trim()||null; };
+    inp.onkeydown=e=>{ if(e.key==='Enter') next(); };
+    setTimeout(()=>inp.focus(),50);
+  }
+  $('btnNext').textContent = i===9 ? 'Тестті аяқтау' : 'Келесі сұрақ';
+  S.qStart=Date.now();
+  clearInterval(S.tick); S.tick=setInterval(tick,250); tick();
+  window.scrollTo(0,0);
+}
+function tick(){
+  const left=Math.max(0,TIME_PER_Q-Math.floor((Date.now()-S.qStart)/1000));
+  const el=$('timer'); el.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  el.classList.toggle('low',left<=30);
+  if(left<=0) next();
+}
+function next(){
+  if(!S.active) return;
+  clearInterval(S.tick);
+  if(S.qi<9){ S.qi++; showQ(); } else finish();
+}
+$('btnNext').onclick=next;
+
+/* ---------------- Қойындыны жасыруды бақылау ---------------- */
+function goAway(){ if(S.active && !S.away){ S.away=true; S.hides++; } }
+function comeBack(){
+  if(S.active && S.away && !document.hidden){
+    S.away=false;
+    $('modalText').innerHTML=`Сіз тест кезінде қойындыны жасырдыңыз немесе басқа терезеге өттіңіз (<b>${S.hides}</b> рет).<br>Қойындыны жасырған жағдайда баға <b>1 балға төмендетіледі</b>. Тест жалғасады, уақыт тоқтамайды.`;
+    $('modal').classList.add('show');
+  }
+}
+document.addEventListener('visibilitychange',()=>{ document.hidden ? goAway() : comeBack(); });
+window.addEventListener('blur',goAway);
+window.addEventListener('focus',comeBack);
+$('btnModal').onclick=()=>$('modal').classList.remove('show');
+document.addEventListener('contextmenu',e=>{ if(S.active) e.preventDefault(); });
+window.addEventListener('beforeunload',e=>{ if(S.active){ e.preventDefault(); e.returnValue=''; } });
+
+/* ---------------- Аяқтау және жіберу ---------------- */
+function isRight(q,a){
+  if(a===null||a===undefined) return false;
+  if(q.o) return a===q.a;
+  const v=parseFloat(String(a).replace(',','.'));
+  return !isNaN(v) && Math.abs(v-q.n)<1e-6;
+}
+function finish(){
+  S.active=false; clearInterval(S.tick);
+  $('modal').classList.remove('show');
+  let correct=0; const detail=[];
+  S.qs.forEach((q,i)=>{
+    const ok=isRight(q,S.ans[i]); if(ok) correct++;
+    const given = S.ans[i]===null ? '—' : (q.o ? LET[S.ans[i]] : String(S.ans[i]));
+    detail.push(`${i+1}:${given}${ok?'(+)':'(−)'}`);
+  });
+  const penalty = S.hides>0 ? 1 : 0;
+  const score = Math.max(0, correct-penalty);
+  const secs=Math.round((Date.now()-S.t0)/1000);
+  const dur=Math.floor(secs/60)+' мин '+(secs%60)+' с';
+
+  const key='att_'+TEST_ID+'_'+S.name.toLowerCase()+'_'+S.cls;
+  let localAtt=(+localStorage.getItem(key)||0)+1;
+  try{ localStorage.setItem(key,localAtt); }catch(e){}
+
+  const data={test:TEST_ID,name:S.name,cls:S.cls,variant:S.variant+'-нұсқа',correct,penalty,score,max:10,
+              hidden:S.hides>0?'Иә':'Жоқ',hides:S.hides,duration:dur,answers:detail.join('  '),localAttempt:localAtt};
+  send(data);
+
+  $('scrTest').classList.add('hidden'); $('scrResult').classList.remove('hidden');
+  $('resScore').textContent=`${score} / 10 балл`;
+  $('resTable').innerHTML=
+    `<tr><td>Аты-жөні</td><td>${esc(S.name)}</td></tr>
+     <tr><td>Сынып / нұсқа</td><td>${S.cls} / ${S.variant}-нұсқа</td></tr>
+     <tr><td>Дұрыс жауаптар</td><td>${correct} / 10</td></tr>
+     <tr><td>Қойындыны жасыру саны</td><td>${S.hides}</td></tr>
+     <tr><td>Айып балл</td><td>${penalty ? '−1' : '0'}</td></tr>
+     <tr><td>Жұмсалған уақыт</td><td>${dur}</td></tr>`;
+  window.scrollTo(0,0);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function send(data){
+  if(!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL)){
+    $('resSend').textContent='Ескерту: Google Таблицаға жіберу мекенжайы бапталмаған (SCRIPT_URL).';
+    return;
+  }
+  $('resSend').textContent='Нәтиже мұғалімге жіберілді.';
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',keepalive:true,
+        headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})
+    .catch(()=>{ // интернет жоқ болса – кейін қайта жіберу
+      const q=JSON.parse(localStorage.getItem('pend_'+TEST_ID)||'[]'); q.push(data);
+      localStorage.setItem('pend_'+TEST_ID,JSON.stringify(q));
+      $('resSend').textContent='Интернет байланысы жоқ: нәтиже байланыс қалпына келгенде жіберіледі (бетті жаппаңыз).';
+      setTimeout(flushPending,5000);
+    });
+}
+function flushPending(){
+  const q=JSON.parse(localStorage.getItem('pend_'+TEST_ID)||'[]');
+  if(!q.length || !/^https:/.test(SCRIPT_URL)) return;
+  localStorage.removeItem('pend_'+TEST_ID);
+  q.forEach(d=>send(d));
+}
+window.addEventListener('online',flushPending);
+flushPending();
+</script>
+</body>
+</html>
